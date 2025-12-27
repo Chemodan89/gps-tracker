@@ -1,0 +1,111 @@
+const express = require('express');
+const app = express();
+const port = process.env.PORT || 3000;
+
+// Разрешаем принимать JSON
+app.use(express.json());
+
+// 📌 КОРОННЫЙ ЭНДПОИНТ - сюда будет слать данные SIM7000G
+app.post('/api/data', (req, res) => {
+  const deviceData = req.body;
+  console.log('✅ Данные от устройства:', deviceData);
+  
+  // Отвечаем устройству
+  res.json({
+    success: true,
+    message: 'Данные получены сервером',
+    receivedAt: new Date().toISOString(),
+    yourData: deviceData
+  });
+});
+
+// 📌 Простая проверка, что сервер жив
+app.get('/api/status', (req, res) => {
+  res.json({
+    status: 'online',
+    server: 'GPS Tracker Node.js',
+    time: new Date().toISOString(),
+    instructions: 'Send POST to /api/data with JSON from SIM7000G'
+  });
+});
+
+// 📌 Главная страница (просто чтобы было что посмотреть)
+app.get('/', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>GPS Tracker Server</title>
+      <meta charset="UTF-8">
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          max-width: 800px;
+          margin: 40px auto;
+          padding: 20px;
+          background: #f5f5f5;
+        }
+        .card {
+          background: white;
+          padding: 30px;
+          border-radius: 10px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .success {
+          color: green;
+          font-weight: bold;
+        }
+        code {
+          background: #f8f8f8;
+          padding: 2px 5px;
+          border-radius: 3px;
+          font-family: monospace;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <h1>🚀 Сервер для GPS трекера готов!</h1>
+        <p class="success">✅ Сервер Node.js успешно запущен</p>
+        
+        <h2>📡 Эндпоинты:</h2>
+        <ul>
+          <li><code>GET /api/status</code> - Проверка работы сервера</li>
+          <li><code>POST /api/data</code> - Приём данных от SIM7000G</li>
+        </ul>
+        
+        <h2>📋 Пример данных от устройства:</h2>
+        <pre>
+{
+  "deviceId": "sim7000g_01",
+  "lat": 55.7558,
+  "lng": 37.6176,
+  "sats": 8,
+  "signal": 24,
+  "batt": 3.7
+}</pre>
+        
+        <h2>🔧 Что делать дальше:</h2>
+        <ol>
+          <li>Настройте SIM7000G отправлять POST на <code>https://ваш-адрес.onrender.com/api/data</code></li>
+          <li>Данные будут приходить в этом формате</li>
+          <li>Проверяйте логи в панели Render</li>
+        </ol>
+        
+        <p><strong>Время запуска:</strong> ${new Date().toLocaleString('ru-RU')}</p>
+      </div>
+    </body>
+    </html>
+  `);
+});
+
+// 🚀 Запуск сервера
+app.listen(port, () => {
+  console.log(`
+  ==================================
+  ✅ GPS Tracker Server запущен!
+  📡 Порт: ${port}
+  🌐 Локально: http://localhost:${port}
+  ==================================
+  `);
+});
